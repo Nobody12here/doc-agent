@@ -1,0 +1,45 @@
+.form { display: grid; gap: var(--space-2); }
+
+.frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--surface);
+  border: var(--border) solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+}
+/* The ring goes round the whole box, because the text area has no edge of its own. */
+.frame:has(textarea:focus-visible) { outline: var(--focus-width) solid var(--ring); outline-offset: 2px; }
+.frame > * { --ring: var(--focus); }
+
+.frame textarea {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 52px;
+  max-height: 12rem;
+  padding: 12px var(--space-3);
+  background: none;
+  border: 0;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+}
+.frame textarea::placeholder { color: var(--ink-muted); opacity: 1; }
+.send { min-height: 52px; margin-inline-start: auto; }
+
+.hint { font-size: var(--text-caption); }
+.inlineUrdu { font-size: 1em; line-height: 1; }
+.error {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  background: var(--danger-bg);
+  border-radius: var(--radius-sm);
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+
+:global(.brand-block) .send { background: var(--brand-accent); border-color: var(--brand-accent); color: var(--on-accent); }
+:global(.brand-block) .send:hover { background: var(--brand-accent-hover); border-color: var(--brand-accent-hover); }

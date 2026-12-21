@@ -1,0 +1,56 @@
+.page { display: grid; min-height: calc(100dvh - 80px); }
+.side { display: none; }
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  max-width: 51rem;
+  margin-inline: auto;
+  padding: clamp(var(--space-6), 4vw, var(--space-12)) clamp(var(--space-4), 4vw, 56px) 0;
+}
+
+.exchanges { display: grid; gap: 64px; list-style: none; }
+.exchanges > li { min-width: 0; scroll-margin-top: var(--space-6); }
+/* Keeps the header in view with the first question. */
+.exchanges > li:first-child { scroll-margin-top: 200px; }
+.exchanges > li:focus { outline: none; }
+
+.samples { margin-block: var(--space-8); }
+.samples h2 { font-size: var(--text-label); letter-spacing: 0; margin-bottom: var(--space-3); }
+.samples ul { border-bottom: var(--border) solid var(--line-strong); list-style: none; }
+.samples li + li button { border-top: 1px solid var(--line-subtle); }
+.samples button { padding-block: var(--space-3); }
+.samples span { flex: 1; min-width: 0; }
+.samples span[lang='ur'] { font-size: var(--text-body); line-height: 1.9; }
+
+.composer { margin-top: auto; padding-block: var(--space-3) var(--space-4); background: var(--surface); }
+
+/* em, so a reader who enlarges text gets the space back instead of a pinned box. */
+@media (min-width: 40em) and (min-height: 44em) {
+  .composer { position: sticky; bottom: 0; }
+}
+
+@media (min-width: 1024px) {
+  .page { grid-template-columns: 270px minmax(0, 1fr); }
+  .page[data-source-open='true'] { grid-template-columns: 250px minmax(0, 1fr) minmax(0, 380px); }
+
+  .side { display: block; padding: var(--space-6) var(--space-4); background: var(--paper); }
+  .side > :global(.button) { width: 100%; padding-inline: var(--space-3); font-size: var(--text-label); }
+  .side h2 { margin: var(--space-6) 0 var(--space-2); padding-inline: var(--space-3); font-size: var(--text-label); letter-spacing: 0; }
+  .side ol { list-style: none; }
+  .side li button {
+    width: 100%;
+    min-height: var(--target-min);
+    padding: 10px var(--space-3);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-lg);
+    font-size: var(--text-label);
+    line-height: 1.35;
+    text-align: start;
+  }
+  .side li button[lang='ur'] { line-height: 1.9; }
+  .side li button:hover { background: var(--surface-sunken); }
+}

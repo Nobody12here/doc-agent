@@ -1,0 +1,50 @@
+.citizen { width: fit-content; max-width: 36rem; padding: var(--space-3) 20px; border-radius: var(--radius-lg); }
+
+.who { margin-block: var(--space-6) var(--space-2); font-size: var(--text-label); font-weight: 700; }
+.who span { margin-inline-start: var(--space-2); color: var(--ink-muted); font-weight: 400; }
+
+.body { display: grid; gap: var(--space-3); max-width: var(--measure); }
+.body > p:first-child:not([lang='ur']) { font-size: var(--text-body-lg); }
+.body ul { list-style: none; }
+.body li { position: relative; padding-block: 10px; padding-inline-start: 28px; border-top: 1px solid var(--line-subtle); }
+.body li::before { content: ''; position: absolute; inset-inline-start: 4px; top: calc(10px + 0.5lh - 5px); width: 9px; height: 9px; background: var(--sabz); }
+
+.cite {
+  padding: 0 6px;
+  background: var(--sabz-tint);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--link);
+  font-family: var(--font-mono);
+  font-size: var(--text-reference);
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: underline;
+}
+.cite:hover { background: var(--mark-bg); color: var(--on-mark); }
+
+.request { margin-top: var(--space-4); border: var(--border) solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; }
+.requestTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--paper); }
+
+.sources { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
+.sources button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper);
+  border: 0;
+  border-radius: var(--radius-lg);
+  text-align: start;
+}
+.sources button:hover { background: var(--surface-sunken); }
+.sources button > span { min-width: 0; }
+.sourceTitle { display: block; color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+.sourceTitle[lang='ur'] { font-size: var(--text-body); }
+.sourceMeta { display: block; color: var(--ink-muted); font-size: var(--text-caption); }
+
+.activity { margin-top: var(--space-2); color: var(--ink-muted); font-size: var(--text-label); }
+.activity ol { padding: 0 0 var(--space-2) var(--space-6); }
+
+.notice { display: flex; gap: var(--space-3); padding: var(--space-4); background: var(--info-bg); border-radius: var(--radius-lg); color: var(--info-ink); }

@@ -1,0 +1,12 @@
+.panel { padding: var(--space-6); background: var(--sabz-tint); border: 0; color: var(--ink); overflow: auto; }
+.panel:modal { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; }
+.panel[open]:not(:modal) { position: sticky; top: 0; width: auto; max-width: none; height: 100dvh; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); font-weight: 700; }
+.panel h2 { font-size: 1.5rem; }
+.panel h2[lang='ur'] { font-size: var(--text-urdu-body); line-height: var(--leading-urdu); }
+.meta { margin-top: var(--space-2); font-size: var(--text-caption); }
+.meta time { font-family: var(--font-mono); white-space: nowrap; }
+.document { display: grid; gap: var(--space-3); max-width: var(--measure); margin-top: var(--space-6); padding: var(--space-6); background: var(--surface); border-radius: var(--radius-lg); }
+/* One block, because per-line highlights cut into tall Urdu letters. */
+.document mark { display: block; padding: var(--space-2) var(--space-3); margin-inline: calc(-1 * var(--space-3)); }

@@ -1,0 +1,79 @@
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+:root { --ring: var(--focus); }
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+ul, ol { padding: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { flex: none; }
+
+:focus-visible { outline: var(--focus-width) solid var(--ring); outline-offset: 2px; }
+
+.container { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: clamp(var(--space-4), 4vw, var(--space-12)); }
+
+/* A solid green area. The normal focus colour is too close to green, so the ring turns white here. */
+.brand-block { background: var(--brand-bg); color: var(--on-brand); --ring: var(--on-brand); }
+
+.button {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-6);
+  border: var(--border) solid var(--sabz);
+  border-radius: var(--radius-lg);
+  background: var(--sabz);
+  color: var(--on-sabz);
+  font-weight: 700;
+}
+.button:hover { background: var(--sabz-hover); border-color: var(--sabz-hover); }
+.button.secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.button.secondary:hover { background: var(--surface-sunken); }
+.button.danger { background: var(--danger-ink); border-color: var(--danger-ink); color: var(--on-danger); }
+.button.danger:hover { text-decoration: underline; }
+
+.reference { font-family: var(--font-mono); font-size: var(--text-reference); font-weight: 500; }
+
+/* A full-width row that opens something: ruled above, arrow at the end. */
+.row-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  height: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-4) 0;
+  background: none;
+  border: 0;
+  border-top: var(--border) solid var(--line-strong);
+  text-align: start;
+}
+.row-button:hover { border-color: var(--sabz); }
+.row-button:hover svg { transform: translateX(4px); }
+@media (prefers-reduced-motion: no-preference) {
+  .row-button svg { transition: transform 0.15s; }
+}
+
+/* A disclosure row: put a chevron icon last in the summary. */
+summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+details[open] > summary > svg:last-child { transform: rotate(180deg); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,9 @@
+.comparison { display: grid; gap: var(--space-3); padding: var(--space-4); }
+.comparison > div { min-width: 0; }
+.comparison dt { color: var(--ink-muted); font-size: var(--text-caption); }
+.comparison dd { font-size: var(--text-card-title); font-weight: 700; line-height: 1.3; }
+.comparison del { text-decoration-color: var(--danger-ink); text-decoration-thickness: 2px; }
+
+@media (min-width: 640px) {
+  .comparison { grid-template-columns: 1fr 1fr; }
+}

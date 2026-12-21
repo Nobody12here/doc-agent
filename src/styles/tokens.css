@@ -1,0 +1,37 @@
+/* Values come from sahulat-agent-styling.md. Text sizes are in rem so browser text enlargement works. */
+:root {
+  --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Atkinson Hyperlegible Next', 'Noto Nastaliq Urdu', Verdana, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', 'Courier New', monospace;
+  --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', serif;
+
+  --text-hero-title: clamp(2.5rem, 1.4rem + 4.4vw, 4.25rem); /* 40px to 68px */
+  --text-page-title: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); /* 28px to 40px */
+  --text-card-title: 1.375rem; /* 22px */
+  --text-body-lg: 1.25rem; /* 20px */
+  --text-body: 1.125rem; /* 18px */
+  --text-label: 1rem; /* 16px */
+  --text-caption: 0.9375rem; /* 15px */
+  --text-reference: 1rem; /* 16px */
+  --text-urdu-body: 1.375rem; /* 22px */
+  --leading-body: 1.5556; /* 28px at body size */
+  --leading-urdu: 2.1;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-section: clamp(48px, 7vw, 96px);
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  --target-min: 48px;
+  --measure: 68ch;
+  --focus-width: 3px;
+  --border: 1.5px;
+}
