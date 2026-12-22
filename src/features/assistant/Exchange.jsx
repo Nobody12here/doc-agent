@@ -1,7 +1,6 @@
 import { ChevronDown, FileText, Info } from 'lucide-react';
-import Comparison from '../../components/status/Comparison.jsx';
-import StatusStamp from '../../components/status/StatusStamp.jsx';
 import { langProps } from '../../lib/language.js';
+import RequestCard from '../requests/RequestCard.jsx';
 import styles from './Exchange.module.css';
 
 function Citations({ cites = [], order, onOpen }) {
@@ -40,15 +39,7 @@ function Answer({ answer, onOpenSource }) {
         })}
       </div>
 
-      {answer.request && (
-        <div className={styles.request}>
-          <div className={styles.requestTop}>
-            <span className="reference">{answer.request.reference}</span>
-            <StatusStamp status={answer.request.status} />
-          </div>
-          <Comparison from={answer.request.from} to={answer.request.to} />
-        </div>
-      )}
+      {answer.request && <RequestCard request={answer.request} />}
 
       {answer.sources.length > 0 && (
         <section className={styles.sources} aria-label="Sources">

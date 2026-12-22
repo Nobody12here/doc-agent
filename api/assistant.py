@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from . import requests
 from .agent import cost, final_reply, start_state
 from .answers import build_answer, notice
 from .sessions import current_user
@@ -52,11 +53,16 @@ def answer_stream(app, user, conversation_id, question):
             answer = notice(state["stopped"], question)
             activity.append(f"Stopped: the {state['stopped']} limit for one question was reached")
         else:
-            answer = build_answer(final_reply(state), state["passages"], question)
+            answer = build_answer(final_reply(state), state["passages"], question, uncited_ok=bool(state["requests"]))
+            if shown := [r for r in state["requests"] if r]:
+                # The card is read from our records, never from what the model wrote.
+                answer["request"] = requests.load(db, requests.request_id_from(shown[-1]), user["id"])
             if answer.pop("refused"):
                 activity.append("Removed citations that did not match a passage found for you")
-            if answer["status"] == "answered":
+            if answer["status"] == "answered" and answer["sources"]:
                 activity.append(f"Checked that all {len(answer['sources'])} sources were found for you in this question")
+            elif answer["status"] == "answered":
+                activity.append("About your own request, so the details come from your records rather than documents")
             else:
                 activity.append("No source supported the reply, so a fixed answer was shown instead")
         activity.append(f"Used {state['steps']} model steps, about ${cost(state):.4f} at the paid price")
@@ -112,5 +118,9 @@ async def read_conversation(conversation_id: str, request: Request, user=Depends
         "SELECT question, answer, activity FROM exchanges WHERE conversation_id = ? ORDER BY position", (conversation_id,)
     )
     exchanges = [{"question": r["question"], "answer": json.loads(r["answer"]), "activity": json.loads(r["activity"])} for r in rows]
+    for exchange in exchanges:
+        # A saved card would show the status of the day it was drafted; show today's instead.
+        if card := exchange["answer"].get("request"):
+            exchange["answer"]["request"] = requests.load(db, requests.request_id_from(card["reference"]), user["id"])
     return {"conversation": {"id": conversation_id, "exchanges": exchanges}}
 

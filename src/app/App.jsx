@@ -5,6 +5,8 @@ import HomePage from '../features/home/HomePage.jsx';
 import OfficerPage from '../features/officer-console/OfficerPage.jsx';
 import DocumentPage from '../features/services/DocumentPage.jsx';
 import ServicePage from '../features/services/ServicePage.jsx';
+import RequestPage from '../features/requests/RequestPage.jsx';
+import RequestsPage from '../features/requests/RequestsPage.jsx';
 import ServicesPage from '../features/services/ServicesPage.jsx';
 import OfficerOnly from '../features/sign-in/OfficerOnly.jsx';
 import SignInPage from '../features/sign-in/SignInPage.jsx';
@@ -13,6 +15,12 @@ import ErrorPage from './ErrorPage.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
 
 const load = (path) => ({ params, request }) => api(path(params), { signal: request.signal });
+
+// Signed out, or an officer: the page explains instead of showing an error.
+const loadRequests = ({ request }) => api('/requests', { signal: request.signal }).catch((error) => {
+  if ([401, 403].includes(error.status)) return null;
+  throw error;
+});
 
 // Pages that need no server data still work when the server is down.
 const loadSession = ({ request }) => api('/session', { signal: request.signal, wait: 3000 }).catch(() => ({ user: null }));
@@ -29,6 +37,8 @@ const router = createBrowserRouter([
       { path: '/services/:id', loader: load(({ id }) => `/services/${encodeURIComponent(id)}`), element: <ServicePage />, errorElement: <ErrorPage /> },
       { path: '/documents/:id', loader: load(({ id }) => `/documents/${encodeURIComponent(id)}`), element: <DocumentPage />, errorElement: <ErrorPage /> },
       { path: '/assistant', element: <AssistantPage /> },
+      { path: '/requests', loader: loadRequests, element: <RequestsPage />, errorElement: <ErrorPage /> },
+      { path: '/requests/:reference', loader: load(({ reference }) => `/requests/${encodeURIComponent(reference)}`), element: <RequestPage />, errorElement: <ErrorPage /> },
       { path: '/officer', element: <OfficerOnly><OfficerPage /></OfficerOnly> },
       { path: '/sign-in', element: <SignInPage /> },
       { path: '*', element: <NotFoundPage /> },

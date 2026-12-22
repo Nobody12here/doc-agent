@@ -9,8 +9,8 @@ URDU = re.compile(r"[\u0600-\u06ff]")
 
 MESSAGES = {
     "no_source": {
-        "en": "I could not find this in the service documents I can see. Try asking about one service, such as a domicile certificate or a vehicle transfer.",
-        "ur": "مجھے یہ بات ان دستاویزات میں نہیں ملی جو میں دیکھ سکتا ہوں۔ کسی ایک سروس کے بارے میں پوچھیں، جیسے ڈومیسائل سرٹیفکیٹ یا گاڑی کی منتقلی۔",
+        "en": "I can’t answer that from the service documents I can see. I can explain a service, such as a domicile certificate, or prepare a request about your own record for you to submit. Officers decide on requests, not me.",
+        "ur": "میں اس کا جواب ان دستاویزات سے نہیں دے سکتا جو میں دیکھ سکتا ہوں۔ میں کسی سروس، جیسے ڈومیسائل سرٹیفکیٹ، کے بارے میں بتا سکتا ہوں، یا آپ کے اپنے ریکارڈ کے بارے میں درخواست تیار کر سکتا ہوں جسے آپ خود جمع کرائیں گے۔ درخواستوں کا فیصلہ افسر کرتے ہیں، میں نہیں۔",
     },
     "steps": {
         "en": "I could not finish this answer within the steps allowed for one question. Try a shorter or more specific question.",
@@ -65,8 +65,11 @@ def take_citations(text, allowed):
     return re.sub(r"\s{2,}", " ", text).strip(), kept, refused
 
 
-def build_answer(reply, passages, question):
-    """`passages`: the passages retrieved for this user in this turn. Nothing else can be cited."""
+def build_answer(reply, passages, question, uncited_ok=False):
+    """`passages`: the passages retrieved for this user in this turn. Nothing else can be cited.
+
+    `uncited_ok`: the turn was about the citizen's own request, whose facts come from our records, not documents.
+    """
     blocks, used, refused = [], [], 0
     for line in reply.replace("\r\n", "\n").split("\n"):
         if not line.strip():
@@ -90,7 +93,7 @@ def build_answer(reply, passages, question):
             last = blocks[-1]
         last["cites"] += [i for i in kept if i not in last["cites"]]
     blocks = [block for block in blocks if block]
-    if not used:
+    if not used and not (uncited_ok and blocks):
         return {**notice("no_source", question), "refused": refused}
     sources = [
         {key: passages[i][key] for key in ("passage_id", "document_id", "title", "heading", "text", "source", "reviewed", "publisher")}

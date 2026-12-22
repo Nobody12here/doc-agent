@@ -6,6 +6,8 @@ from pathlib import Path
 
 from .knowledge import FETCHED, ROOT, read_knowledge
 from .passwords import hash_password
+from .requests import SCHEMA as REQUEST_SCHEMA
+from .requests import add_demo_records
 
 SCHEMA = """
   CREATE TABLE IF NOT EXISTS users (
@@ -156,7 +158,8 @@ def open_database(path, fetched=FETCHED):
     db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
-    db.executescript(SCHEMA)
+    db.executescript(SCHEMA + REQUEST_SCHEMA)
     load_knowledge(db, fetched)
     add_demo_accounts(db)
+    add_demo_records(db)
     return db

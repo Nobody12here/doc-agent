@@ -23,8 +23,6 @@
 }
 .cite:hover { background: var(--mark-bg); color: var(--on-mark); }
 
-.request { margin-top: var(--space-4); border: var(--border) solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; }
-.requestTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--paper); }
 
 .sources { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
 .sources button {

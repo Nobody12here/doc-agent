@@ -1,7 +1,9 @@
-import { Check, CircleX, Clock } from 'lucide-react';
+import { Check, CircleSlash, CircleX, Clock, FilePen } from 'lucide-react';
 import styles from './StatusStamp.module.css';
 
 const STATUSES = {
+  draft: { label: 'Draft, not sent', Icon: FilePen },
+  withdrawn: { label: 'Withdrawn', Icon: CircleSlash },
   pending: { label: 'Awaiting officer approval', Icon: Clock },
   approved: { label: 'Approved', Icon: Check },
   rejected: { label: 'Rejected', Icon: CircleX },
