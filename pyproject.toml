@@ -1,0 +1,20 @@
+[project]
+name = "sahulat-agent-api"
+version = "0.1.0"
+description = "Backend for the Sahulat Agent demo"
+# 3.13: every dependency, including the phase 3 ones, ships ready-made wheels for it.
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.168.4",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

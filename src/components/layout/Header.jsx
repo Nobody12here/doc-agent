@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation, useNavigate, useRevalidator } from 'react-router';
 import { Menu, Moon, Sun, X } from 'lucide-react';
+import { api } from '../../lib/api.js';
+import { useUser } from '../../lib/session.js';
 import styles from './Header.module.css';
 
 const NAV = [
   { to: '/', label: 'Home' },
+  { to: '/services', label: 'Services' },
   { to: '/assistant', label: 'Assistant' },
   { to: '/officer', label: 'Officer' },
 ];
@@ -24,6 +27,41 @@ function ThemeButton() {
     <button type="button" className={styles.control} onClick={change}>
       <Icon aria-hidden="true" /> {next === 'dark' ? 'Dark theme' : 'Light theme'}
     </button>
+  );
+}
+
+function Account({ onNavigate }) {
+  const user = useUser();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { revalidate } = useRevalidator();
+  const [error, setError] = useState('');
+
+  async function signOut() {
+    try {
+      await api('/session', { method: 'DELETE' });
+    } catch (problem) {
+      setError(problem.message);
+      return;
+    }
+    setError('');
+    onNavigate();
+    // Leave first, so a page only officers can open does not flash an error.
+    await navigate('/');
+    await revalidate();
+  }
+
+  if (!user) {
+    // From the sign-in page itself there is nowhere to come back to.
+    const state = pathname === '/' || pathname === '/sign-in' ? undefined : { from: pathname };
+    return <NavLink to="/sign-in" state={state} className={styles.link} onClick={onNavigate}>Sign in</NavLink>;
+  }
+  return (
+    <div className={styles.account}>
+      <span>{user.name}</span>
+      <button type="button" className={styles.control} onClick={signOut}>Sign out</button>
+      {error && <span role="alert">{error}</span>}
+    </div>
   );
 }
 
@@ -64,11 +102,12 @@ export default function Header() {
           <nav aria-label="Main">
             <ul className={styles.links}>
               {NAV.map(({ to, label }) => (
-                <li key={to}><NavLink to={to} end className={styles.link} onClick={close}>{label}</NavLink></li>
+                <li key={to}><NavLink to={to} end={to === '/'} className={styles.link} onClick={close}>{label}</NavLink></li>
               ))}
             </ul>
           </nav>
           <ThemeButton />
+          <Account onNavigate={close} />
         </div>
       </div>
     </header>

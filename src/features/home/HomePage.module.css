@@ -23,6 +23,8 @@
 .services b { display: block; font-size: var(--text-card-title); letter-spacing: -0.01em; }
 .services span span { color: var(--ink-muted); }
 
+.all { display: inline-flex; align-items: center; min-height: var(--target-min); margin-top: var(--space-4); }
+
 .band { background: var(--sabz-tint); }
 .steps { display: grid; gap: var(--space-8); margin-top: var(--space-8); list-style: none; }
 .number { font-family: var(--font-mono); font-size: 3rem; font-weight: 500; line-height: 1; color: var(--sabz); }

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ArrowRight, Clock } from 'lucide-react';
 import QuestionForm from '../assistant/QuestionForm.jsx';
 import { sampleAnswers } from '../assistant/sampleAnswers.js';
@@ -76,6 +76,7 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        <Link to="/services" className={styles.all}>See all services</Link>
       </section>
 
       <section className={styles.band} aria-labelledby="changes-heading">
@@ -90,7 +91,9 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
-          <p className={styles.simulated}>In this demonstration the officer is simulated.</p>
+          <p className={styles.simulated}>
+            In this demonstration the officer is simulated. <Link to="/sign-in">Sign in with a demo account</Link> to try both roles.
+          </p>
         </div>
       </section>
     </>

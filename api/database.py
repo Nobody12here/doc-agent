@@ -1,0 +1,104 @@
+import json
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+
+from .knowledge import ROOT, read_knowledge
+from .passwords import hash_password
+
+SCHEMA = """
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('citizen', 'officer')),
+    password_hash TEXT NOT NULL
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS services (
+    id TEXT PRIMARY KEY,
+    position INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    requirements TEXT NOT NULL,
+    steps TEXT NOT NULL,
+    guide_id TEXT NOT NULL REFERENCES documents (id) DEFERRABLE INITIALLY DEFERRED
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS documents (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    publisher TEXT NOT NULL,
+    language TEXT NOT NULL CHECK (language IN ('en', 'ur')),
+    audience TEXT NOT NULL CHECK (audience IN ('public', 'internal')),
+    service_id TEXT REFERENCES services (id) DEFERRABLE INITIALLY DEFERRED,
+    reviewed TEXT NOT NULL
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS sections (
+    document_id TEXT NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    heading TEXT NOT NULL,
+    body TEXT NOT NULL,
+    PRIMARY KEY (document_id, position)
+  ) STRICT;
+"""
+
+# Public on purpose: the sign-in page shows these so a visitor can try both roles.
+DEMO_ACCOUNTS = json.loads((ROOT / "shared" / "demo-accounts.json").read_text("utf8"))
+
+
+@contextmanager
+def transaction(db):
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
+    db.execute("COMMIT")
+
+
+def load_knowledge(db):
+    """The files in knowledge/ are the source of truth, so every start replaces what the database holds."""
+    documents, services = read_knowledge()
+    with transaction(db):
+        db.execute("DELETE FROM services")
+        db.execute("DELETE FROM documents")
+        db.executemany(
+            "INSERT INTO services VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [(s["id"], i, s["name"], s["summary"], json.dumps(s["requirements"]), json.dumps(s["steps"]), s["guide"])
+             for i, s in enumerate(services)],
+        )
+        for d in documents:
+            db.execute(
+                "INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (d["id"], d["title"], "Sahulat demo library", d["language"], d["audience"], d.get("service"), d["reviewed"]),
+            )
+            db.executemany(
+                "INSERT INTO sections VALUES (?, ?, ?, ?)",
+                [(d["id"], i + 1, s["heading"], s["body"]) for i, s in enumerate(d["sections"])],
+            )
+
+
+def add_demo_accounts(db):
+    with transaction(db):
+        db.executemany(
+            "INSERT INTO users (username, name, role, password_hash) VALUES (?, ?, ?, ?) ON CONFLICT (username) DO NOTHING",
+            [(a["username"], a["name"], a["role"], hash_password(a["password"])) for a in DEMO_ACCOUNTS],
+        )
+
+
+def open_database(path):
+    if path != ":memory:":
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+    # shortcut: one shared connection used from the event loop; fine for a demo, use a pool if traffic grows.
+    db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
+    db.executescript(SCHEMA)
+    load_knowledge(db)
+    add_demo_accounts(db)
+    return db
