@@ -3,11 +3,12 @@ import os
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException
 
 import sqlite3
@@ -22,6 +23,16 @@ from .database import open_database
 from .search import Search
 
 READ_ONLY = {"GET", "HEAD"}
+# Everything the page loads comes from this site: no inline scripts or styles, no other origins, no framing.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+                               "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+                               "form-action 'self'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+}
 BODY_LIMIT = 32 * 1024
 log = logging.getLogger("sahulat")
 
@@ -101,7 +112,10 @@ def create_app(db=None, secure_cookies=None, llm=None, checkpointer=None):
         if "transfer-encoding" in request.headers or (length and not length.isdigit()) or int(length or 0) > BODY_LIMIT:
             return error(413, "This request could not be read. Check what you entered.")
         response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
+        response.headers.update(SECURITY_HEADERS)
+        # Built files have a hash in their name, so they never change; everything else may hold someone's data.
+        immutable = request.url.path.startswith("/assets/") and response.status_code == 200
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable" if immutable else "no-store"
         return response
 
     @app.exception_handler(HTTPException)
@@ -132,4 +146,17 @@ def create_app(db=None, secure_cookies=None, llm=None, checkpointer=None):
     app.include_router(assistant.router)
     app.include_router(requests.router)
     app.include_router(officer.router)
+
+    site = Path(os.environ.get("SITE_DIR", "dist")).resolve()
+    if (site / "index.html").is_file():
+        # Production: the API also serves the built pages, so the site and API share one origin.
+        @app.get("/{path:path}", include_in_schema=False)
+        async def page(path: str):
+            if path == "api" or path.startswith("api/"):
+                raise HTTPException(404)
+            file = (site / path).resolve()
+            if path and file.is_relative_to(site) and file.is_file():
+                return FileResponse(file)
+            return FileResponse(site / "index.html")  # The React router decides what to show.
+
     return app

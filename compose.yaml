@@ -1,0 +1,38 @@
+# docker compose up --build, then open https://localhost (accept the local certificate once).
+# For a real domain: set SITE_ADDRESS=demo.example.com in .env and point the domain's DNS at this machine;
+# Caddy then gets a Let's Encrypt certificate by itself.
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      APP_ENV: production
+      LISTEN_HOST: 0.0.0.0
+      DATABASE_PATH: /app/data/sahulat.db
+      # Only Caddy can reach the app, so its X-Forwarded-For header is trusted for rate limits.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - app-data:/app/data
+    restart: unless-stopped
+    # No published port: the app is reachable only through Caddy.
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:

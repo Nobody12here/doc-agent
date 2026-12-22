@@ -164,3 +164,11 @@ def test_reply_text_is_cleaned_and_brackets_that_are_not_citations_stay():
     assert answer["blocks"] == [{"text": "Fees Pay Rs. 200 (see [note]).", "cites": ["a:1.1"]},
                                 {"items": ["First", "Second"], "cites": ["a:1.1"]}]
     assert len(answer["sources"]) == 1
+
+
+def test_a_short_question_back_needs_no_source_but_a_claim_does():
+    assert build_answer("What is the new address?", {}, "Change my address")["status"] == "question"
+    assert build_answer("نیا پتہ کیا ہے؟", {}, "پتہ بدلنا ہے")["status"] == "question"
+    assert build_answer("The fee is Rs 500. Anything else?\n\nI can help more?", {}, "fee")["status"] == "no_source"
+    assert build_answer("The fee is Rs 500.", {}, "fee")["status"] == "no_source"
+    assert build_answer("It is free, see [officer-notes:1]. Ok?", {}, "fee")["status"] == "no_source"

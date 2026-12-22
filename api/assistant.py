@@ -61,6 +61,8 @@ def answer_stream(app, user, conversation_id, question):
                 activity.append("Removed citations that did not match a passage found for you")
             if answer["status"] == "answered" and answer["sources"]:
                 activity.append(f"Checked that all {len(answer['sources'])} sources were found for you in this question")
+            elif answer["status"] == "question":
+                activity.append("Asked you for a missing detail instead of guessing")
             elif answer["status"] == "answered":
                 activity.append("About your own request, so the details come from your records rather than documents")
             else:

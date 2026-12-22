@@ -212,3 +212,22 @@ def test_copied_pages_replace_the_sample_library_but_keep_officer_documents(tmp_
     # Officer documents about made-up services lose the link; the one about domicile keeps it.
     assert count(db, "audience = 'internal' AND service_id IS NOT NULL") == 1
     db.close()
+
+
+def test_the_built_site_is_served_with_security_headers(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from api.main import create_app
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<p>page</p>")
+    (tmp_path / "assets" / "app-1a2b.js").write_text("console.log(1)")
+    (tmp_path.parent / "secret.txt").write_text("not public")
+    monkeypatch.setenv("SITE_DIR", str(tmp_path))
+    client = TestClient(create_app(open_database(":memory:", fetched=Path("no-fetched-pages"))))
+    page = client.get("/requests/SA-DEMO-000001")
+    assert page.text == "<p>page</p>" and "frame-ancestors 'none'" in page.headers["content-security-policy"]
+    assert page.headers["cache-control"] == "no-store"
+    assert client.get("/assets/app-1a2b.js").headers["cache-control"].endswith("immutable")
+    assert "not public" not in client.get("/..%2Fsecret.txt").text
+    assert client.get("/api/nothing-here").status_code == 404
+    assert client.get("/api/services").headers["x-content-type-options"] == "nosniff"

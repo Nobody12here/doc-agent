@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "lint": "oxlint",
     "test": "vitest run && uv run pytest -q",
-    "fetch-knowledge": "uv run python -m api.fetch_icta"
+    "fetch-knowledge": "uv run python -m api.fetch_icta",
+    "eval": "uv run python -m evals.run"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",

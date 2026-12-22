@@ -65,6 +65,16 @@ def take_citations(text, allowed):
     return re.sub(r"\s{2,}", " ", text).strip(), kept, refused
 
 
+def is_short_question(blocks):
+    """A single short sentence that is a question: a question back to the citizen, with no room for a claim."""
+    # shortcut: a punctuation rule, not a classifier; "Is it free, as it says?" would still pass. Replace with a
+    # fixed-text "ask for details" tool if the evals ever show the model hiding claims in questions.
+    if len(blocks) != 1 or "text" not in blocks[0]:
+        return False
+    text = blocks[0]["text"]
+    return len(text) <= 160 and text.endswith(("?", "؟")) and not re.search(r"[.!?۔؟]", text[:-1])
+
+
 def build_answer(reply, passages, question, uncited_ok=False):
     """`passages`: the passages retrieved for this user in this turn. Nothing else can be cited.
 
@@ -93,6 +103,9 @@ def build_answer(reply, passages, question, uncited_ok=False):
             last = blocks[-1]
         last["cites"] += [i for i in kept if i not in last["cites"]]
     blocks = [block for block in blocks if block]
+    if not used and not uncited_ok and is_short_question(blocks) and not refused:
+        # Asking for a missing detail ("What is the new address?") states no facts, so it needs no source.
+        return {"status": "question", "blocks": blocks, "sources": [], "refused": 0}
     if not used and not (uncited_ok and blocks):
         return {**notice("no_source", question), "refused": refused}
     sources = [

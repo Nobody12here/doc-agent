@@ -4,6 +4,7 @@ The reader's role filters both searches before anything is ranked, so an interna
 reach a citizen, even as a near miss.
 """
 
+import os
 import json
 import re
 from functools import cache
@@ -22,7 +23,7 @@ RRF_K = 60
 def embedder():
     from fastembed import TextEmbedding  # Slow to import, so only when search is first built.
 
-    return TextEmbedding(MODEL, cache_dir=str(ROOT / "data" / "models"))
+    return TextEmbedding(MODEL, cache_dir=os.environ.get("MODEL_DIR", str(ROOT / "data" / "models")))
 
 
 def embed(texts):
