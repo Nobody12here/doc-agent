@@ -15,7 +15,10 @@ def audiences_for(user):
 
 @router.get("/api/services")
 async def list_services(request: Request):
-    rows = request.app.state.db.execute("SELECT id, name, summary FROM services ORDER BY position")
+    rows = request.app.state.db.execute(
+        """SELECT services.id, services.name, services.summary, documents.source
+           FROM services JOIN documents ON documents.id = guide_id ORDER BY position"""
+    )
     return {"services": [dict(row) for row in rows]}
 
 
@@ -23,7 +26,8 @@ async def list_services(request: Request):
 async def read_service(service_id: str, request: Request, user=Depends(current_user)):
     db = request.app.state.db
     service = db.execute(
-        """SELECT services.*, documents.title AS guide_title, documents.reviewed, documents.publisher
+        """SELECT services.*, documents.title AS guide_title, documents.reviewed, documents.publisher,
+                  documents.source, documents.fetched
            FROM services JOIN documents ON documents.id = guide_id WHERE services.id = ?""",
         (service_id,),
     ).fetchone()
@@ -41,6 +45,8 @@ async def read_service(service_id: str, request: Request, user=Depends(current_u
             "summary": service["summary"],
             "publisher": service["publisher"],
             "reviewed": service["reviewed"],
+            "source": service["source"],
+            "fetched": service["fetched"],
             "guide": {"id": service["guide_id"], "title": service["guide_title"]},
             "requirements": json.loads(service["requirements"]),
             "steps": json.loads(service["steps"]),
@@ -63,7 +69,7 @@ async def read_document(document_id: str, request: Request, user=Depends(current
     sections = db.execute("SELECT heading, body FROM sections WHERE document_id = ? ORDER BY position", (document_id,))
     return {
         "document": {
-            **{key: document[key] for key in ("id", "title", "publisher", "language", "audience", "reviewed")},
+            **{key: document[key] for key in ("id", "title", "publisher", "language", "audience", "reviewed", "source", "fetched")},
             "service": document["service_id"] and {"id": document["service_id"], "name": document["service_name"]},
             "sections": [dict(row) for row in sections],
         }

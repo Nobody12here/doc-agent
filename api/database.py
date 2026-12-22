@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from .knowledge import ROOT, read_knowledge
+from .knowledge import FETCHED, ROOT, read_knowledge
 from .passwords import hash_password
 
 SCHEMA = """
@@ -19,7 +19,11 @@ SCHEMA = """
     user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     expires_at INTEGER NOT NULL
   ) STRICT;
-  CREATE TABLE IF NOT EXISTS services (
+"""
+
+# Rebuilt on every start from knowledge/, so these are dropped and made again.
+CONTENT_TABLES = [statement.strip() for statement in """
+  CREATE TABLE services (
     id TEXT PRIMARY KEY,
     position INTEGER NOT NULL,
     name TEXT NOT NULL,
@@ -28,23 +32,25 @@ SCHEMA = """
     steps TEXT NOT NULL,
     guide_id TEXT NOT NULL REFERENCES documents (id) DEFERRABLE INITIALLY DEFERRED
   ) STRICT;
-  CREATE TABLE IF NOT EXISTS documents (
+  CREATE TABLE documents (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
     publisher TEXT NOT NULL,
     language TEXT NOT NULL CHECK (language IN ('en', 'ur')),
     audience TEXT NOT NULL CHECK (audience IN ('public', 'internal')),
     service_id TEXT REFERENCES services (id) DEFERRABLE INITIALLY DEFERRED,
-    reviewed TEXT NOT NULL
+    reviewed TEXT NOT NULL,
+    source TEXT,
+    fetched TEXT
   ) STRICT;
-  CREATE TABLE IF NOT EXISTS sections (
+  CREATE TABLE sections (
     document_id TEXT NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
     position INTEGER NOT NULL,
     heading TEXT NOT NULL,
     body TEXT NOT NULL,
     PRIMARY KEY (document_id, position)
   ) STRICT;
-"""
+""".split(";") if statement.strip()]
 
 # Public on purpose: the sign-in page shows these so a visitor can try both roles.
 DEMO_ACCOUNTS = json.loads((ROOT / "shared" / "demo-accounts.json").read_text("utf8"))
@@ -61,12 +67,14 @@ def transaction(db):
     db.execute("COMMIT")
 
 
-def load_knowledge(db):
+def load_knowledge(db, fetched=FETCHED):
     """The files in knowledge/ are the source of truth, so every start replaces what the database holds."""
-    documents, services = read_knowledge()
+    documents, services = read_knowledge(fetched)
     with transaction(db):
-        db.execute("DELETE FROM services")
-        db.execute("DELETE FROM documents")
+        for table in ("sections", "services", "documents"):
+            db.execute(f"DROP TABLE IF EXISTS {table}")
+        for statement in CONTENT_TABLES:
+            db.execute(statement)
         db.executemany(
             "INSERT INTO services VALUES (?, ?, ?, ?, ?, ?, ?)",
             [(s["id"], i, s["name"], s["summary"], json.dumps(s["requirements"]), json.dumps(s["steps"]), s["guide"])
@@ -74,8 +82,9 @@ def load_knowledge(db):
         )
         for d in documents:
             db.execute(
-                "INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (d["id"], d["title"], "Sahulat demo library", d["language"], d["audience"], d.get("service"), d["reviewed"]),
+                "INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (d["id"], d["title"], d.get("publisher", "Sahulat demo library"), d["language"], d["audience"],
+                 d.get("service"), d["reviewed"], d.get("source"), d.get("fetched")),
             )
             db.executemany(
                 "INSERT INTO sections VALUES (?, ?, ?, ?)",
@@ -91,7 +100,7 @@ def add_demo_accounts(db):
         )
 
 
-def open_database(path):
+def open_database(path, fetched=FETCHED):
     if path != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
     # shortcut: one shared connection used from the event loop; fine for a demo, use a pool if traffic grows.
@@ -99,6 +108,6 @@ def open_database(path):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(SCHEMA)
-    load_knowledge(db)
+    load_knowledge(db, fetched)
     add_demo_accounts(db)
     return db

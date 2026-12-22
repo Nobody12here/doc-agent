@@ -45,7 +45,9 @@
 .document[lang='ur'] { margin-inline-end: auto; }
 .document h2 { font-size: var(--text-card-title); }
 .document[lang='ur'] h2, h1[lang='ur'] { line-height: 1.9; letter-spacing: 0; }
-.document p { margin-top: var(--space-2); }
+.document p { margin-top: var(--space-2); white-space: pre-line; }
+.document ul { display: grid; gap: var(--space-2); margin-top: var(--space-2); padding-inline-start: var(--space-6); }
+.document li { white-space: pre-line; }
 
 @media (min-width: 640px) {
   .list { grid-template-columns: 1fr 1fr; }

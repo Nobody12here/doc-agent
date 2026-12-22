@@ -1,9 +1,12 @@
+import json
+from pathlib import Path
 from urllib.parse import quote
 
 import pytest
 from fastapi.testclient import TestClient
 
 from api.database import DEMO_ACCOUNTS, open_database
+from api.fetch_icta import to_document
 from api.main import create_app
 
 ORIGIN = {"origin": "http://testserver"}
@@ -12,7 +15,8 @@ ACCOUNT = {a["role"]: a for a in DEMO_ACCOUNTS}
 
 @pytest.fixture(scope="module")
 def db():
-    connection = open_database(":memory:")
+    # The made-up library, whether or not this machine has fetched the real pages.
+    connection = open_database(":memory:", fetched=Path("no-fetched-pages"))
     yield connection
     connection.close()
 
@@ -159,3 +163,52 @@ def test_unknown_address_and_no_store(client):
     reply = get(client, "/api/nothing")
     assert reply.json() == {"error": "There is nothing at this address."}
     assert get(client, "/api/services").headers["cache-control"] == "no-store"
+
+
+PAGE = {
+    "slug": "domicile-certificate",
+    "title": {"rendered": "Domicile &#038; Certificate"},
+    "link": "https://ictadministration.gov.pk/domicile-certificate/",
+    "modified": "2026-12-04T10:00:00",
+    "content": {"rendered": """<style>a {color:#444}</style><p><a href="#"><img src="x"></a> &#8211; </p>
+<p>Domicile Certificate is an essential document which proves that a person lives in the city. You may need it for a job or for a place at a university, and it can come from one city only.</p>
+<h2>Step-by-Step Process</h2><ul><li style="list-style-type: none;"><ul><li>Collect documents</li><li>Visit the centre</li></ul></li></ul>
+<h2 class="documents">Documents Required</h2><ul><li>Copy of CNIC</li><li><strong>Proof of residence</strong></li></ul>
+<h3>Information Box</h3><p><strong>Fee</strong><br />Rs. 200/-</p><script>alert(1)</script>"""},
+}
+
+
+def test_converts_a_copied_page():
+    text, service = to_document(PAGE, "2026-12-22")
+    assert service == {
+        "id": "domicile-certificate",
+        "name": "Domicile & Certificate",
+        "summary": "Domicile Certificate is an essential document which proves that a person lives in the city.",
+        "requirements": ["Copy of CNIC", "Proof of residence"],
+        "steps": ["Collect documents", "Visit the centre"],
+        "guide": "domicile-certificate",
+    }
+    assert "## Step-by-Step Process\n\n- Collect documents\n- Visit the centre\n" in text
+    assert "## Information Box\n\nFee\nRs. 200/-\n" in text
+    assert "alert" not in text and "color" not in text and "\n–\n" not in text
+
+
+def test_skips_a_page_with_almost_no_text():
+    assert to_document({**PAGE, "content": {"rendered": "<p>Download the app.</p>"}}, "2026-12-22") == (None, None)
+
+
+def test_copied_pages_replace_the_sample_library_but_keep_officer_documents(tmp_path):
+    text, service = to_document(PAGE, "2026-12-22")
+    (tmp_path / "domicile-certificate.md").write_text(text)
+    (tmp_path / "services.json").write_text(json.dumps([service]))
+    db = open_database(":memory:", fetched=tmp_path)
+    with TestClient(create_app(db)) as client:
+        assert [s["id"] for s in client.get("/api/services").json()["services"]] == ["domicile-certificate"]
+        document = client.get("/api/documents/domicile-certificate").json()["document"]
+        assert document["source"] == PAGE["link"] and document["fetched"] == "2026-12-22" and document["reviewed"] == "2026-12-04"
+        assert client.get("/api/documents/birth-guide").status_code == 404
+    assert count(db, "language = 'ur'") == 0
+    assert count(db, "audience = 'internal'") == 6
+    # Officer documents about made-up services lose the link; the one about domicile keeps it.
+    assert count(db, "audience = 'internal' AND service_id IS NOT NULL") == 1
+    db.close()

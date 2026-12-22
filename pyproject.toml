@@ -6,6 +6,7 @@ description = "Backend for the Sahulat Agent demo"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi>=0.168.4",
+    "fastembed",
     "uvicorn>=0.58.0",
 ]
 

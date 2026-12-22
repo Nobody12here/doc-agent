@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "knowledge"
+FETCHED = FOLDER / "icta"
 
 
 def parse_document(doc_id, text):
@@ -22,7 +23,20 @@ def parse_document(doc_id, text):
     return {"id": doc_id, **fields, "sections": sections}
 
 
-def read_knowledge():
-    documents = [parse_document(path.stem, path.read_text("utf8")) for path in sorted(FOLDER.glob("*.md"))]
-    services = json.loads((FOLDER / "services.json").read_text("utf8"))
-    return documents, services
+def read_folder(folder):
+    documents = [parse_document(path.stem, path.read_text("utf8")) for path in sorted(folder.glob("*.md"))]
+    return documents, json.loads((folder / "services.json").read_text("utf8"))
+
+
+def read_knowledge(fetched=FETCHED):
+    """The made-up sample library, or, once `npm run fetch-knowledge` has run, the copied public pages.
+
+    Officer-only documents are always the made-up ones; real internal guidance is never copied.
+    """
+    documents, services = read_folder(FOLDER)
+    if not (fetched / "services.json").exists():
+        return documents, services
+    public, services = read_folder(fetched)
+    ids = {service["id"] for service in services}
+    internal = [{**d, "service": d.get("service") if d.get("service") in ids else None} for d in documents if d["audience"] == "internal"]
+    return public + internal, services

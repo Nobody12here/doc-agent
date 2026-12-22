@@ -86,7 +86,7 @@ export default function Header() {
       <div className={`container ${styles.bar}`}>
         <div className={styles.identity}>
           <Link to="/" className={styles.brand} onClick={close}>Sahulat Agent</Link>
-          <p className={styles.notice}>Demo, sample data only</p>
+          <p className={styles.notice}>Unofficial demo, not a government site</p>
         </div>
         <button
           ref={menuButton}

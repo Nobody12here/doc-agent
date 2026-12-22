@@ -13,7 +13,11 @@ export default function ServicesPage() {
     <div className="container page">
       <title>Services | Sahulat Agent</title>
       <h1>Services</h1>
-      <p className="lede">Sample services, written for this demonstration. This is not official guidance.</p>
+      <p className="lede">
+        {services.some(({ source }) => source)
+          ? 'Service pages copied from the ICT Administration website. This is an unofficial demo, not connected to ICT Administration.'
+          : 'Sample services, written for this demonstration. This is not official guidance.'}
+      </p>
       <div className={styles.search}>
         <label htmlFor="service-search">Search services</label>
         <input id="service-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
