@@ -1,0 +1,139 @@
+[
+  {
+    "id": "domicile-certificate",
+    "name": "Domicile certificate",
+    "summary": "Prove the district you live in",
+    "requirements": [
+      "The completed application form",
+      "Proof of where you live",
+      "A copy of your identity document",
+      "For a child: the child’s birth certificate"
+    ],
+    "steps": [
+      "Fill in the application form.",
+      "Take the form and documents to the district office.",
+      "Keep the receipt you are given.",
+      "Collect the certificate when the office tells you it is ready."
+    ],
+    "guide": "domicile-guide"
+  },
+  {
+    "id": "birth-registration",
+    "name": "Birth registration",
+    "summary": "Enter a birth and get the receipt",
+    "requirements": [
+      "The birth slip from the hospital",
+      "A copy of one parent’s identity document"
+    ],
+    "steps": [
+      "Collect the birth slip from the hospital.",
+      "Take it to your union council office.",
+      "Check the spelling of the names before the entry is saved.",
+      "Keep the receipt until you have the certificate."
+    ],
+    "guide": "birth-guide"
+  },
+  {
+    "id": "marriage-registration",
+    "name": "Marriage registration",
+    "summary": "Enter a marriage in the local register",
+    "requirements": [
+      "The signed marriage form",
+      "Copies of both identity documents",
+      "The names of two witnesses"
+    ],
+    "steps": [
+      "Complete the marriage form with both families.",
+      "Take it to the union council office where the marriage took place.",
+      "Check the entry, then sign it.",
+      "Ask for a copy of the entry."
+    ],
+    "guide": "marriage-guide"
+  },
+  {
+    "id": "character-certificate",
+    "name": "Character certificate",
+    "summary": "Show a clear record to an employer or school",
+    "requirements": [
+      "The completed request form",
+      "A copy of your identity document",
+      "A letter saying why you need the certificate"
+    ],
+    "steps": [
+      "Fill in the request form.",
+      "Hand it in at the service desk with your documents.",
+      "Wait for the office to check its records.",
+      "Collect the certificate in person."
+    ],
+    "guide": "character-guide"
+  },
+  {
+    "id": "record-correction",
+    "name": "Record correction",
+    "summary": "Fix a spelling or an address",
+    "requirements": [
+      "The reference of the record",
+      "What the record says now",
+      "What it should say",
+      "A document that shows the correct details"
+    ],
+    "steps": [
+      "Describe what is wrong and what it should say.",
+      "Check the summary and send the request.",
+      "Wait for an officer to compare the old and new details.",
+      "Read the decision, and the reason if it is rejected."
+    ],
+    "guide": "correction-guide"
+  },
+  {
+    "id": "water-complaint",
+    "name": "Water supply complaint",
+    "summary": "Report low pressure, leaks or no supply",
+    "requirements": [
+      "The street",
+      "When the problem began",
+      "Whether neighbours are affected"
+    ],
+    "steps": [
+      "Describe the problem.",
+      "Check the summary and send the complaint.",
+      "An officer checks it before it is registered.",
+      "Use your reference number to follow it."
+    ],
+    "guide": "water-guide"
+  },
+  {
+    "id": "street-light-repair",
+    "name": "Street light repair",
+    "summary": "Report a light that is broken or always on",
+    "requirements": [
+      "The street and the nearest building",
+      "The number on the pole, if you can see it",
+      "Whether the light is off, flickering or always on"
+    ],
+    "steps": [
+      "Note the pole number if it is safe to do so.",
+      "Describe the fault and where it is.",
+      "Send the report.",
+      "Use your reference number to follow it."
+    ],
+    "guide": "street-light-guide"
+  },
+  {
+    "id": "property-record-copy",
+    "name": "Copy of a property record",
+    "summary": "Get a copy of an entry you are named in",
+    "requirements": [
+      "The property reference",
+      "A copy of your identity document",
+      "For someone else’s record: their signed permission"
+    ],
+    "steps": [
+      "Find the property reference on an earlier notice or receipt.",
+      "Hand in the request form with your documents.",
+      "The office checks that you are named in the entry.",
+      "Collect the copy in person."
+    ],
+    "guide": "property-guide"
+  }
+]

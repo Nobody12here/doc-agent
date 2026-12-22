@@ -37,7 +37,10 @@
 .links { display: grid; gap: var(--space-1); list-style: none; }
 .links .link { width: 100%; }
 
-@media (min-width: 768px) {
+.account { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); padding-inline-start: var(--space-3); font-size: var(--text-label); }
+.account > span { font-weight: 700; }
+
+@media (min-width: 1024px) {
   .menuButton { display: none; }
   .menu, .menu[data-open='true'] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); width: auto; padding: 0; }
   .links { display: flex; flex-wrap: wrap; }

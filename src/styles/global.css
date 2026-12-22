@@ -35,6 +35,7 @@ svg { flex: none; }
   color: var(--on-sabz);
   font-weight: 700;
 }
+.button[aria-disabled='true'], .button:disabled { cursor: progress; opacity: 0.7; }
 .button:hover { background: var(--sabz-hover); border-color: var(--sabz-hover); }
 .button.secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
 .button.secondary:hover { background: var(--surface-sunken); }
@@ -56,9 +57,12 @@ svg { flex: none; }
   background: none;
   border: 0;
   border-top: var(--border) solid var(--line-strong);
+  color: inherit;
   text-align: start;
+  text-decoration: none;
 }
 .row-button:hover { border-color: var(--sabz); }
+.row-button:hover b { text-decoration: underline; }
 .row-button:hover svg { transform: translateX(4px); }
 @media (prefers-reduced-motion: no-preference) {
   .row-button svg { transition: transform 0.15s; }
@@ -77,3 +81,7 @@ details[open] > summary > svg:last-child { transform: rotate(180deg); }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.page { padding-block: clamp(var(--space-6), 4vw, var(--space-12)) var(--space-section); }
+.lede { margin-top: var(--space-3); max-width: var(--measure); font-size: var(--text-body-lg); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }

@@ -23,8 +23,6 @@
 }
 .cite:hover { background: var(--mark-bg); color: var(--on-mark); }
 
-.request { margin-top: var(--space-4); border: var(--border) solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; }
-.requestTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--paper); }
 
 .sources { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
 .sources button {
@@ -48,3 +46,6 @@
 .activity ol { padding: 0 0 var(--space-2) var(--space-6); }
 
 .notice { display: flex; gap: var(--space-3); padding: var(--space-4); background: var(--info-bg); border-radius: var(--radius-lg); color: var(--info-ink); }
+.working { display: grid; gap: var(--space-2); color: var(--ink-muted); font-size: var(--text-label); }
+.working p { color: var(--ink); font-weight: 700; }
+.working ol { padding-inline-start: var(--space-6); }

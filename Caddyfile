@@ -1,0 +1,7 @@
+# HTTPS for the whole site. Caddy gets and renews the certificate; for "localhost" it uses its own local one.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+	reverse_proxy app:3001
+}

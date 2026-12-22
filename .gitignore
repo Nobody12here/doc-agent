@@ -7,3 +7,10 @@ dist/
 *.db-*
 sahulat-agent-*
 
+.venv/
+__pycache__/
+.pytest_cache/
+# Copied from ictadministration.gov.pk by npm run fetch-knowledge; not ours to redistribute.
+knowledge/icta/
+knowledge/icta.new/
+data/models/

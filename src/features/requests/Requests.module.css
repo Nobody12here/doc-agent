@@ -1,0 +1,36 @@
+.card { margin-top: var(--space-4); border: var(--border) solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); background: var(--paper); }
+.title { font-weight: 700; }
+.field { padding: var(--space-3) var(--space-4) 0; color: var(--ink-muted); font-size: var(--text-label); }
+.bottom { display: grid; gap: var(--space-3); padding: var(--space-4); border-top: 1px solid var(--line-subtle); }
+.bottom a { justify-self: start; display: inline-flex; align-items: center; min-height: var(--target-min); }
+.error { color: var(--danger-ink); font-weight: 700; }
+
+.details { display: grid; gap: var(--space-3); padding: var(--space-4); }
+.details > div { min-width: 0; }
+.details dt { color: var(--ink-muted); font-size: var(--text-caption); }
+.details dd { font-weight: 700; overflow-wrap: anywhere; }
+
+.record { max-width: 40rem; margin-top: var(--space-6); padding: var(--space-6); background: var(--paper); border-radius: var(--radius-lg); }
+.record h2 { font-size: var(--text-card-title); }
+.record .details { padding: var(--space-4) 0 0; }
+.demo { color: var(--ink-muted); font-size: var(--text-label); }
+
+.listHeading { margin-top: var(--space-12); margin-bottom: var(--space-4); font-size: 1.75rem; }
+.list { max-width: 48rem; list-style: none; border-bottom: var(--border) solid var(--line-strong); }
+.list li + li a { border-top: 1px solid var(--line-subtle); }
+.list a { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.list a > span { flex: 1; min-width: 12rem; }
+.list b { display: block; }
+
+.back { display: inline-flex; align-items: center; min-height: var(--target-min); }
+.detail { display: grid; gap: var(--space-12); margin-top: var(--space-6); }
+.detail > * { min-width: 0; }
+.detail h2 { font-size: 1.75rem; }
+.timeline { display: grid; gap: var(--space-4); margin-top: var(--space-4); padding-inline-start: var(--space-6); border-inline-start: 3px solid var(--sabz); list-style: none; }
+.timeline time { margin-inline-start: var(--space-2); color: var(--ink-muted); font-family: var(--font-mono); font-size: var(--text-caption); }
+
+@media (min-width: 1024px) {
+  .detail { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .detail .card { margin-top: 0; }
+}

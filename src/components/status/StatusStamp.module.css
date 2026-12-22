@@ -10,6 +10,7 @@
   font-weight: 700;
   line-height: 1.4;
 }
+.draft, .withdrawn { background: var(--surface-sunken); color: var(--ink); border: 2px dashed var(--line-strong); }
 .pending { background: var(--pending-bg); color: var(--pending-ink); border-color: var(--pending-line); }
 .approved { background: var(--success-bg); color: var(--success-ink); }
 .rejected { background: var(--danger-bg); color: var(--danger-ink); }
