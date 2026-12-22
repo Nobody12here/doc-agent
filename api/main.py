@@ -10,8 +10,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from . import catalogue, sessions
+import sqlite3
+from functools import cache
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
+
+from . import assistant, catalogue, sessions
+from .agent import build_graph
 from .database import open_database
+from .search import Search
 
 READ_ONLY = {"GET", "HEAD"}
 BODY_LIMIT = 32 * 1024
@@ -45,8 +53,21 @@ def same_origin(request):
     return bool(origin) and urlsplit(origin).netloc == request.headers.get("host")
 
 
-def create_app(db=None, secure_cookies=None):
+def model_from_env():
+    """The chat model named in .env. The key stays on the server and is never sent to the browser."""
+    if not os.environ.get("LLM_API_KEY"):
+        return None
+    from langchain_openai import ChatOpenAI
+
+    return ChatOpenAI(
+        model=os.environ["LLM_MODEL"], base_url=os.environ["LLM_BASE_URL"], api_key=os.environ["LLM_API_KEY"],
+        timeout=30, max_retries=1, max_tokens=1200,
+    )
+
+
+def create_app(db=None, secure_cookies=None, llm=None, checkpointer=None):
     owns_db = db is None
+    path = os.environ.get("DATABASE_PATH", "data/sahulat.db")
 
     @asynccontextmanager
     async def lifespan(app):
@@ -55,9 +76,19 @@ def create_app(db=None, secure_cookies=None):
             app.state.db.close()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
-    app.state.db = db or open_database(os.environ.get("DATABASE_PATH", "data/sahulat.db"))
+    app.state.db = db or open_database(path)
     app.state.secure_cookies = os.environ.get("APP_ENV") == "production" if secure_cookies is None else secure_cookies
     app.state.limiter = RateLimiter()
+    llm = llm or model_from_env()
+    if checkpointer is None:
+        checkpointer = SqliteSaver(sqlite3.connect(path, check_same_thread=False)) if owns_db else InMemorySaver()
+
+    @cache
+    def agent():
+        # Built on the first question, because loading the search model takes a few seconds.
+        return build_graph(llm, Search(app.state.db), app.state.db, checkpointer)
+
+    app.state.agent = agent if llm else None
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -75,6 +106,8 @@ def create_app(db=None, secure_cookies=None):
 
     @app.exception_handler(HTTPException)
     async def http_error(request, exc):
+        if exc.status_code == 401:
+            return error(401, "Sign in to use the assistant.")
         if exc.status_code == 404:
             return error(404, "There is nothing at this address.")
         if exc.status_code == 429:
@@ -92,4 +125,5 @@ def create_app(db=None, secure_cookies=None):
 
     app.include_router(sessions.router)
     app.include_router(catalogue.router)
+    app.include_router(assistant.router)
     return app

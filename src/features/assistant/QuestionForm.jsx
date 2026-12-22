@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { langProps } from '../../lib/language.js';
 import styles from './QuestionForm.module.css';
 
-export default function QuestionForm({ onAsk, placeholder }) {
+export default function QuestionForm({ onAsk, placeholder, busy = false }) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const input = useRef(null);
@@ -11,8 +11,8 @@ export default function QuestionForm({ onAsk, placeholder }) {
   function submit(event) {
     event.preventDefault();
     const question = text.trim();
-    if (!question) {
-      setError('Write a question first.');
+    if (!question || busy) {
+      setError(busy ? 'Wait for the current answer to finish.' : 'Write a question first.');
       input.current.focus();
       return;
     }
@@ -46,7 +46,8 @@ export default function QuestionForm({ onAsk, placeholder }) {
       </div>
       {error && <p id={`${id}-error`} className={styles.error}>{error}</p>}
       <p id={`${id}-hint`} className={styles.hint}>
-        Write in English or <span lang="ur" dir="rtl" className={styles.inlineUrdu}>اردو</span>. Do not enter real personal details.
+        Write in English or <span lang="ur" dir="rtl" className={styles.inlineUrdu}>اردو</span>. Questions are sent to an outside AI
+        service that may keep them, so do not enter real personal details.
       </p>
     </form>
   );
