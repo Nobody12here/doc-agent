@@ -16,7 +16,7 @@ from functools import cache
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.sqlite import SqliteSaver
 
-from . import assistant, catalogue, requests, sessions
+from . import assistant, catalogue, officer, requests, sessions
 from .agent import build_graph
 from .database import open_database
 from .search import Search
@@ -109,7 +109,7 @@ def create_app(db=None, secure_cookies=None, llm=None, checkpointer=None):
         if exc.status_code == 401:
             return error(401, "Sign in to use the assistant.")
         if exc.status_code == 403:
-            return error(403, "This is for citizen accounts only.")
+            return error(403, "Your account cannot do this.")
         if exc.status_code == 409:
             return error(409, "This request has already moved on, so it cannot be changed here.")
         if exc.status_code == 404:
@@ -131,4 +131,5 @@ def create_app(db=None, secure_cookies=None, llm=None, checkpointer=None):
     app.include_router(catalogue.router)
     app.include_router(assistant.router)
     app.include_router(requests.router)
+    app.include_router(officer.router)
     return app

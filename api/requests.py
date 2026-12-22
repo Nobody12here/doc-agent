@@ -37,6 +37,15 @@ SCHEMA = """
     note TEXT NOT NULL,
     created_at INTEGER NOT NULL
   ) STRICT;
+  -- Who did what to a request: submitted, withdrew, approved, rejected.
+  CREATE TABLE IF NOT EXISTS audit_log (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    action TEXT NOT NULL,
+    target TEXT NOT NULL,
+    detail TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  ) STRICT;
 """
 
 # Obviously made up. The first name has a typo on purpose, so there is something to correct.
@@ -46,6 +55,8 @@ DEMO_RECORDS = {
 }
 
 FIELDS = {"full_name": "Full name", "address": "Address"}
+# Column names come only from this fixed map, never from input.
+FIELDS_SQL = {"full_name": "full_name", "address": "address"}
 CATEGORIES = {"water_supply": "Water supply", "street_light": "Street light", "sanitation": "Rubbish and sanitation", "other": "Other"}
 # Who may move a request from one status to another. Officers act in phase 5.
 MOVES = {
@@ -135,8 +146,11 @@ def log(db, request_id, status, actor, note):
     db.execute("INSERT INTO request_events VALUES (?, ?, ?, ?, ?)", (request_id, status, actor, note, now_ms()))
 
 
-def move(db, request_id, to, actor, note):
-    """The only way a status changes. Returns False if this move is not allowed from the current status."""
+def move(db, request_id, to, actor, note, by=None):
+    """The only way a status changes. Returns False if this move is not allowed from the current status.
+
+    `by`: the signed-in user who made the move, written to the audit log.
+    """
     row = db.execute("SELECT status FROM requests WHERE id = ?", (request_id,)).fetchone()
     if not row or MOVES.get((row["status"], to)) != actor:
         return False
@@ -144,7 +158,40 @@ def move(db, request_id, to, actor, note):
     changed = db.execute("UPDATE requests SET status = ? WHERE id = ? AND status = ?", (to, request_id, row["status"])).rowcount
     if changed:
         log(db, request_id, to, actor, note)
+        if by is not None:
+            db.execute("INSERT INTO audit_log (user_id, action, target, detail, created_at) VALUES (?, ?, ?, ?, ?)",
+                       (by, ACTIONS[to], reference(request_id), note, now_ms()))
     return bool(changed)
+
+
+ACTIONS = {"pending": "Submitted", "withdrawn": "Withdrew draft", "approved": "Approved", "rejected": "Rejected"}
+
+
+def approve(db, request_id, officer_id):
+    """Approves and, for a correction, changes the record, both or neither. Returns None or the reason it could not."""
+    from .database import transaction  # Here, because database imports this module.
+
+    with transaction(db):
+        row = db.execute("SELECT kind, status, details FROM requests WHERE id = ?", (request_id,)).fetchone()
+        if not row or row["status"] != "pending":
+            return "This request is not waiting for a decision."
+        details = json.loads(row["details"])
+        note = "Accepted by an officer. It has been passed to the team that deals with it."
+        if row["kind"] == "correction":
+            field = details["field"]  # Checked against FIELDS when the draft was made; never from this request.
+            current = db.execute(f"SELECT {FIELDS_SQL[field]} FROM records WHERE id = ?", (details["record_id"],)).fetchone()[0]
+            if current != details["before"]:
+                return "The record has changed since this request was made. Reject it and ask for a new request."
+            db.execute(f"UPDATE records SET {FIELDS_SQL[field]} = ? WHERE id = ?", (details["after"], details["record_id"]))
+            note = f"Approved by an officer. Your record now shows the new {FIELDS[field].lower()}."
+        if not move(db, request_id, "approved", "officer", note, by=officer_id):
+            return "This request is not waiting for a decision."
+    return None
+
+
+def reject(db, request_id, officer_id, reason):
+    note = f"Rejected by an officer. Your record was not changed. Reason: {reason}"
+    return None if move(db, request_id, "rejected", "officer", note, by=officer_id) else "This request is not waiting for a decision."
 
 
 def load(db, request_id, user_id=None):
@@ -211,7 +258,7 @@ async def read_request(reference_text: str, request: Request, user=Depends(citiz
 async def submit(reference_text: str, request: Request, user=Depends(citizen)):
     request_id, _ = own(request, reference_text, user)
     db = request.app.state.db
-    if not move(db, request_id, "pending", "citizen", "Submitted by you. An officer will check it before anything changes."):
+    if not move(db, request_id, "pending", "citizen", "Submitted by you. An officer will check it before anything changes.", by=user["id"]):
         raise HTTPException(409)
     return {"request": load(db, request_id)}
 
@@ -220,6 +267,6 @@ async def submit(reference_text: str, request: Request, user=Depends(citizen)):
 async def withdraw(reference_text: str, request: Request, user=Depends(citizen)):
     request_id, _ = own(request, reference_text, user)
     db = request.app.state.db
-    if not move(db, request_id, "withdrawn", "citizen", "Draft discarded by you."):
+    if not move(db, request_id, "withdrawn", "citizen", "Draft discarded by you.", by=user["id"]):
         raise HTTPException(409)
     return {"request": load(db, request_id)}

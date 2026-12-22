@@ -2,6 +2,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import Layout from '../components/layout/Layout.jsx';
 import AssistantPage from '../features/assistant/AssistantPage.jsx';
 import HomePage from '../features/home/HomePage.jsx';
+import AuditPage from '../features/officer-console/AuditPage.jsx';
 import OfficerPage from '../features/officer-console/OfficerPage.jsx';
 import DocumentPage from '../features/services/DocumentPage.jsx';
 import ServicePage from '../features/services/ServicePage.jsx';
@@ -19,6 +20,12 @@ const load = (path) => ({ params, request }) => api(path(params), { signal: requ
 // Signed out, or an officer: the page explains instead of showing an error.
 const loadRequests = ({ request }) => api('/requests', { signal: request.signal }).catch((error) => {
   if ([401, 403].includes(error.status)) return null;
+  throw error;
+});
+
+// Not an officer: OfficerOnly shows the sign-in prompt instead of the page.
+const loadAudit = ({ request }) => api('/officer/audit', { signal: request.signal }).catch((error) => {
+  if ([401, 403].includes(error.status)) return { entries: [] };
   throw error;
 });
 
@@ -40,6 +47,7 @@ const router = createBrowserRouter([
       { path: '/requests', loader: loadRequests, element: <RequestsPage />, errorElement: <ErrorPage /> },
       { path: '/requests/:reference', loader: load(({ reference }) => `/requests/${encodeURIComponent(reference)}`), element: <RequestPage />, errorElement: <ErrorPage /> },
       { path: '/officer', element: <OfficerOnly><OfficerPage /></OfficerOnly> },
+      { path: '/officer/audit', loader: loadAudit, element: <OfficerOnly><AuditPage /></OfficerOnly>, errorElement: <ErrorPage /> },
       { path: '/sign-in', element: <SignInPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
